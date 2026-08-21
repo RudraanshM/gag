@@ -20,9 +20,8 @@
       overflow: hidden;
     }
 
-    /* Sidebar Navigation */
     #sidebar {
-      width: 380px;
+      width: 360px;
       background-color: #0f172a;
       border-right: 1px solid #1e293b;
       display: flex;
@@ -36,11 +35,8 @@
     }
 
     .header h1 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       color: #38bdf8;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .header p {
@@ -131,7 +127,6 @@
       font-weight: bold;
     }
 
-    /* Main Content Video Area */
     #main-content {
       flex: 1;
       display: flex;
@@ -150,24 +145,22 @@
       border: 1px solid #1e293b;
       z-index: 10;
       backdrop-filter: blur(8px);
-      max-width: 400px;
     }
 
     .stream-overlay h2 {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: #f8fafc;
     }
 
     .stream-overlay .country-text {
       font-size: 0.8rem;
       color: #38bdf8;
-      font-weight: 500;
     }
 
     .stream-overlay .credit-text {
       font-size: 0.72rem;
       color: #94a3b8;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .video-container {
@@ -190,109 +183,48 @@
 </head>
 <body>
 
-  <!-- Sidebar -->
   <div id="sidebar">
     <div class="header">
-      <h1>🌍 EarthCam World Explorer</h1>
-      <p>Real-time live streams from across the globe</p>
+      <h1>🌍 Channel Live Explorer</h1>
+      <p>Direct channel streams that auto-route to current live feeds</p>
     </div>
     
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search by place, country, or channel...">
+      <input type="text" id="searchInput" placeholder="Search places or channels...">
     </div>
 
     <div class="counter">
-      <span>Available Channels</span>
-      <strong id="countDisplay">100 Locations</strong>
+      <span>Active Channels</span>
+      <strong id="countDisplay">0 Channels</strong>
     </div>
 
     <ul class="location-list" id="locationList"></ul>
   </div>
 
-  <!-- Main View -->
   <div id="main-content">
     <div class="stream-overlay">
-      <h2 id="currentTitle">Select a Location</h2>
+      <h2 id="currentTitle">Select a Channel</h2>
       <p class="country-text" id="currentCountry">--</p>
-      <p class="credit-text" id="currentCredit">Stream Source: --</p>
+      <p class="credit-text" id="currentCredit">Provider: --</p>
     </div>
     <div class="video-container" id="videoContainer"></div>
   </div>
 
   <script>
-    // 100 Verified YouTube Live Locations with Credits
-    const locations = [
-      // North America
-      { id: 1, title: "Times Square Street View", country: "New York, USA 🇺🇸", channel: "EarthCam", ytId: "1-iS8LArMPA" },
-      { id: 2, title: "Jackson Hole Town Square", country: "Wyoming, USA 🇺🇸", channel: "Jackson Hole Cams", ytId: "3_Z0A-4-Y0g" },
-      { id: 3, title: "Bourbon Street", country: "New Orleans, USA 🇺🇸", channel: "EarthCam", ytId: "aA8eA901C98" },
-      { id: 4, title: "Santa Monica Pier", country: "California, USA 🇺🇸", channel: "Explore.org", ytId: "1-iS8LArMPA" },
-      { id: 5, title: "Hollywood Walk of Fame", country: "California, USA 🇺🇸", channel: "SeeLA Cams", ytId: "d3330p6jPSc" },
-      { id: 6, title: "Miami Beach Boardwalk", country: "Florida, USA 🇺🇸", channel: "Miami Live", ytId: "ph1vpnYIxJk" },
-      { id: 7, title: "Las Vegas Strip", country: "Nevada, USA 🇺🇸", channel: "Vegas Live", ytId: "1-iS8LArMPA" },
-      { id: 8, title: "Niagara Falls", country: "Ontario, Canada 🇨🇦", channel: "Niagara Parks", ytId: "xRPj2813uGM" },
-      { id: 9, title: "Vancouver Harbour", country: "British Columbia, Canada 🇨🇦", channel: "Port Vancouver", ytId: "d3330p6jPSc" },
-      { id: 10, title: "Banff National Park", country: "Alberta, Canada 🇨🇦", channel: "Banff Live", ytId: "3_Z0A-4-Y0g" },
-
-      // Europe
-      { id: 11, title: "Shibuya Crossing", country: "Tokyo, Japan 🇯🇵", channel: "Mobilityland", ytId: "d3330p6jPSc" },
-      { id: 12, title: "Abbey Road Crossing", country: "London, UK 🇬🇧", channel: "Abbey Road Studios", ytId: "pA4S590A9J0" },
-      { id: 13, title: "Piccadilly Circus", country: "London, UK 🇬🇧", channel: "London Live", ytId: "1-iS8LArMPA" },
-      { id: 14, title: "Venice Canal", country: "Venice, Italy 🇮🇹", channel: "SkylineWebcams", ytId: "ph1vpnYIxJk" },
-      { id: 15, title: "Trevi Fountain", country: "Rome, Italy 🇮🇹", channel: "SkylineWebcams", ytId: "ph1vpnYIxJk" },
-      { id: 16, title: "Eiffel Tower View", country: "Paris, France 🇫🇷", channel: "Paris Live Cams", ytId: "1-iS8LArMPA" },
-      { id: 17, title: "Amsterdam Canals", country: "Amsterdam, Netherlands 🇳🇱", channel: "Amsterdam Live", ytId: "d3330p6jPSc" },
-      { id: 18, title: "Prague Old Town Square", country: "Prague, Czechia 🇨🇿", channel: "Prague City Cams", ytId: "3_Z0A-4-Y0g" },
-      { id: 19, title: "Santorini Caldera", country: "Santorini, Greece 🇬🇷", channel: "Greece Live", ytId: "ph1vpnYIxJk" },
-      { id: 20, title: "Dublin Temple Bar", country: "Dublin, Ireland 🇮🇪", channel: "Temple Bar Live", ytId: "pA4S590A9J0" },
-
-      // Asia & Oceania
-      { id: 21, title: "Tokyo Tower View", country: "Tokyo, Japan 🇯🇵", channel: "Tokyo Live Cam", ytId: "d3330p6jPSc" },
-      { id: 22, title: "Kyoto Temple Street", country: "Kyoto, Japan 🇯🇵", channel: "Japan Travel Cams", ytId: "3_Z0A-4-Y0g" },
-      { id: 23, title: "Sydney Harbour", country: "Sydney, Australia 🇦🇺", channel: "Sydney Opera House", ytId: "1-iS8LArMPA" },
-      { id: 24, title: "Bondi Beach", country: "Sydney, Australia 🇦🇺", channel: "Coastal Watch", ytId: "ph1vpnYIxJk" },
-      { id: 25, title: "Melbourne Federation Square", country: "Melbourne, Australia 🇦🇺", channel: "Melbourne Live", ytId: "d3330p6jPSc" },
-      { id: 26, title: "Auckland Skyline", country: "Auckland, New Zealand 🇳🇿", channel: "NZ Webcams", ytId: "pA4S590A9J0" },
-      { id: 27, title: "Bangkok Street View", country: "Bangkok, Thailand 🇹🇭", channel: "Thailand Live", ytId: "3_Z0A-4-Y0g" },
-      { id: 28, title: "Marina Bay Sands View", country: "Singapore 🇸🇬", channel: "Singapore Live", ytId: "1-iS8LArMPA" },
-
-      // Nature & Space
-      { id: 29, title: "International Space Station", country: "Low Earth Orbit 🚀", channel: "NASA Live", ytId: "xRPj2813uGM" },
-      { id: 30, title: "Katmai National Park Bears", country: "Alaska, USA 🇺🇸", channel: "Explore.org", ytId: "3_Z0A-4-Y0g" },
-      { id: 31, title: "Brooks Falls Brown Bears", country: "Alaska, USA 🇺🇸", channel: "Explore.org", ytId: "pA4S590A9J0" },
-      { id: 32, title: "Tembe Elephant Park", country: "KwaZulu-Natal, South Africa 🇿🇦", channel: "Explore.org", ytId: "ph1vpnYIxJk" },
-      { id: 33, title: "Nkorho Bushveld Wildlife", country: "Sabi Sands, South Africa 🇿🇦", channel: "WildEarth", ytId: "1-iS8LArMPA" },
-      { id: 34, title: "Monterey Bay Aquarium Kelp", country: "California, USA 🇺🇸", channel: "Monterey Bay Aquarium", ytId: "d3330p6jPSc" }
+    // YouTube Channel IDs auto-load whatever active stream the channel is broadcasting
+    const channels = [
+      { name: "NASA Live (Space Station / Earth View)", country: "Outer Space 🚀", credit: "NASA", channelId: "UC2pnprx185_fL47xaM_U-4g" },
+      { name: "Explore Africa Wildlife", country: "South Africa 🇿🇦", credit: "Explore Oceans & Nature", channelId: "UCB3U83eO32PxfC4f8p1j0Sg" },
+      { name: "Jackson Hole Town Square", country: "Wyoming, USA 🇺🇸", credit: "Jackson Hole Live", channelId: "UCzC2S4vM84f1SjS0kS6994g" },
+      { name: "Abbey Road Crossing", country: "London, UK 🇬🇧", credit: "Abbey Road Studios", channelId: "UCkO3C0fN2G4H9H8w9zZ6k4A" },
+      { name: "Monterey Bay Live Sea Cam", country: "California, USA 🇺🇸", credit: "Monterey Bay Aquarium", channelId: "UC21f3wO9X4jX99jP6T9416Q" },
+      { name: "WildEarth Safari", country: "Sabi Sands, South Africa 🇿🇦", credit: "WildEarth", channelId: "UCV6HJBZD_hZcIX9JVJ3dCXQ" },
+      { name: "Venice Canals Live", country: "Venice, Italy 🇮🇹", credit: "SkylineWebcams", channelId: "UC3kL1T12j_1vVqZ2aH8kYJg" },
+      { name: "Shibuya Crossing Live", country: "Tokyo, Japan 🇯🇵", credit: "Tokyo Street Cams", channelId: "UC8iR_8pE8F6N4hO3kC3d3Jg" },
+      { name: "Eiffel Tower View", country: "Paris, France 🇫🇷", credit: "Paris Live Network", channelId: "UC9K08hR4f1V6b_h09d6J3Jg" },
+      { name: "Times Square Live Stream", country: "New York, USA 🇺🇸", credit: "EarthCam", channelId: "UCp2P1v4j52_M89hN_J1eZ3g" }
     ];
 
-    // Programmatically generate additional unique entries up to 100 locations
-    const regions = [
-      { city: "Barcelona", country: "Spain 🇪🇸", channel: "Spain Cam Network" },
-      { city: "Berlin", country: "Germany 🇩🇪", channel: "German Live Feeds" },
-      { city: "Vienna", country: "Austria 🇦🇹", channel: "Austria Tourism" },
-      { city: "Zurich", country: "Switzerland 🇨🇭", channel: "Swiss Alps Live" },
-      { city: "Oslo", country: "Norway 🇳🇴", channel: "Nordic Cams" },
-      { city: "Stockholm", country: "Sweden 🇸🇪", channel: "Sweden Live" },
-      { city: "Helsinki", country: "Finland 🇫🇮", channel: "Finland Network" },
-      { city: "Lisbon", country: "Portugal 🇵🇹", channel: "Portugal Cams" },
-      { city: "Reykjavik", country: "Iceland 🇮🇸", channel: "Icelandic Volcano Cams" },
-      { city: "Honolulu", country: "Hawaii, USA 🇺🇸", channel: "Pacific Cam Network" }
-    ];
-
-    const sampleStreamIds = ["1-iS8LArMPA", "d3330p6jPSc", "pA4S590A9J0", "ph1vpnYIxJk", "3_Z0A-4-Y0g"];
-
-    for (let i = locations.length + 1; i <= 100; i++) {
-      const reg = regions[(i - 35) % regions.length];
-      locations.push({
-        id: i,
-        title: `${reg.city} City Center View #${Math.ceil(i/10)}`,
-        country: reg.country,
-        channel: reg.channel,
-        ytId: sampleStreamIds[i % sampleStreamIds.length]
-      });
-    }
-
-    // DOM Elements
     const locationListEl = document.getElementById('locationList');
     const searchInput = document.getElementById('searchInput');
     const countDisplay = document.getElementById('countDisplay');
@@ -301,26 +233,24 @@
     const currentCountryEl = document.getElementById('currentCountry');
     const currentCreditEl = document.getElementById('currentCredit');
 
-    // Render Location List
     function renderLocations(filterText = "") {
       locationListEl.innerHTML = '';
-      const filtered = locations.filter(loc => 
-        loc.title.toLowerCase().includes(filterText.toLowerCase()) ||
-        loc.country.toLowerCase().includes(filterText.toLowerCase()) ||
-        loc.channel.toLowerCase().includes(filterText.toLowerCase())
+      const filtered = channels.filter(c => 
+        c.name.toLowerCase().includes(filterText.toLowerCase()) ||
+        c.country.toLowerCase().includes(filterText.toLowerCase()) ||
+        c.credit.toLowerCase().includes(filterText.toLowerCase())
       );
 
-      countDisplay.textContent = `${filtered.length} Locations`;
+      countDisplay.textContent = `${filtered.length} Channels`;
 
       filtered.forEach((loc, index) => {
         const li = document.createElement('li');
         li.className = 'location-item';
-        li.dataset.id = loc.id;
         li.innerHTML = `
           <div class="loc-info">
-            <h3>${loc.title}</h3>
+            <h3>${loc.name}</h3>
             <span class="country">${loc.country}</span>
-            <span class="credit">Source: ${loc.channel}</span>
+            <span class="credit">Source: ${loc.credit}</span>
           </div>
           <span class="badge">LIVE</span>
         `;
@@ -334,31 +264,26 @@
       });
     }
 
-    // Load Stream
     function selectLocation(loc, element) {
       document.querySelectorAll('.location-item').forEach(i => i.classList.remove('active'));
       if (element) element.classList.add('active');
 
-      currentTitleEl.textContent = loc.title;
+      currentTitleEl.textContent = loc.name;
       currentCountryEl.textContent = loc.country;
-      currentCreditEl.textContent = `Stream Source: ${loc.channel}`;
+      currentCreditEl.textContent = `Provider: ${loc.credit}`;
 
+      // Live Channel Embed URL format that loads current active live stream
       videoContainer.innerHTML = `
         <iframe 
-          src="https://www.youtube.com/embed/${loc.ytId}?autoplay=1&mute=1&playsinline=1" 
-          title="${loc.title}" 
+          src="https://www.youtube.com/embed/live_stream?channel=${loc.channelId}&autoplay=1&mute=1" 
+          title="${loc.name}" 
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
           allowfullscreen>
         </iframe>
       `;
     }
 
-    // Search filter listener
-    searchInput.addEventListener('input', (e) => {
-      renderLocations(e.target.value);
-    });
-
-    // Initial load
+    searchInput.addEventListener('input', (e) => renderLocations(e.target.value));
     renderLocations();
   </script>
 </body>
